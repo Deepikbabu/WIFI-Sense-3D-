@@ -42,20 +42,25 @@ Goal: on the day the ESP32 arrives, only Wi-Fi details + flash remain.
 - Done when: pipeline runs end to end and produces a report + confusion matrix image
 - Result: see `ml/results/README.md` (public data only, with caveats).
 
-### Phase E: Backend server (simulated mode)  ⬜
+### Phase E: Backend server (simulated mode)  ✅
 - `backend/api.py`: FastAPI + WebSocket, the JSON message from CLAUDE.md at ~10 Hz
 - Source switch: `--source simulated` (adds `"simulated": true`) or `--source serial` (later)
 - `backend/buzzer.py`: fall alert on GPIO (gpiozero), safe no-op when no buzzer
 - Done when: a client receives ~10 messages/s
+- Result: `tests/test_backend.py` passes (8-12 msg/s check; live source tested with fake serial + dummy
+  model). Buzzer needs `lgpio` (sudo apt install swig liblgpio-dev), otherwise it is a safe no-op.
 
-### Phase F: 3D dashboard  ⬜
+### Phase F: 3D dashboard  ✅
 - `dashboard/index.html`: Three.js room, router + receiver, signal particles,
   figure in the detected pose (STANDING / SITTING / WALKING / FALL / empty),
   stats panel, CSI heat map, fall alert banner, big "SIMULATED DATA" badge when simulated
 - Done when: dashboard follows the simulated stream on a phone/laptop browser
+- Result: checked in headless Firefox at desktop and phone size, all poses + fall alert
+  (screenshots in `docs/figures/dashboard_simulated_*.png`). Debug helpers: `?debug=1&act=SITTING`.
 
-### Phase G: Report material  ⬜
+### Phase G: Report material  ✅
 - System diagram, CSI basics, honest-scope section, setup photos placeholders
+- Result: `docs/REPORT_NOTES.md` (TODO markers for real-data sections) and `README.md`.
 
 ---
 

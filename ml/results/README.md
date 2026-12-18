@@ -5,7 +5,7 @@
 Run with `venv/bin/python ml/practice_zenodo.py`. **These results are on a public dataset, not our room,
 and use its classes, not ours.** They only show that the feature, training and evaluation code works.
 
-Setup: 37 features per 4 s window (4 subcarrier groups x 7 stats + 4 frequency bands, plus 5 whole-window
+Setup: 49 features per 4 s window (4 subcarrier groups x (7 stats + 4 frequency bands), plus 5 whole-window
 features). Evaluation is 5-fold StratifiedGroupKFold over blocks of 10 consecutive windows (40 s), so
 neighbouring windows never sit on both sides of the split. The dataset's own random split is not used.
 

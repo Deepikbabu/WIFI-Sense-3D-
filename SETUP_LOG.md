@@ -77,3 +77,25 @@ See `data/public/README.md`.
 3. When the ESP32 arrives, connect it with a **data** USB cable and run `ls /dev/ttyUSB*`.
 4. Optional: `sudo apt update && sudo apt full-upgrade -y` (needs your password).
 5. Optional: `sudo apt install -y tmux`.
+
+## Later additions (2026-12-18, Phases A-G)
+
+| Item | Version | Why |
+|---|---|---|
+| pytest (venv) | 9.2.0 | unit tests in `tests/` |
+| httpx (venv) | 0.29.0 | needed by FastAPI's TestClient |
+| gpiozero (venv) | 2.0.1.post3 | fall buzzer |
+| Three.js | r187 (0.187.0), in `dashboard/vendor/` | served from the Pi, not a CDN (checksums in `SHA256SUMS`) |
+| ESP32 firmware | `firmware/csi_recv_router`, built with IDF v5.5.7 | esp_csi_gain_ctrl 0.1.5 downloaded by the IDF component manager |
+
+Problems and fixes:
+1. **lgpio did not install** (gpiozero's GPIO backend for the venv). It has to be compiled and needs
+   `swig` and `liblgpio-dev`, which need sudo. The buzzer code falls back to doing nothing until then.
+   To enable the buzzer later:
+   ```bash
+   sudo apt install -y swig liblgpio-dev
+   OPENSSL_CONF=~/wifisense/scripts/openssl_classic.cnf ~/wifisense/venv/bin/pip install lgpio
+   ```
+2. **Three.js is served locally** because browsers on this network may hit the same dropped large-TLS-hello
+   problem with CDNs that pip had with PyPI. Downloaded once with the OpenSSL workaround.
+3. piwheels (extra index in `/etc/pip.conf`) sometimes drops connections. pip retries and it works.
