@@ -96,10 +96,13 @@ Placement: router and ESP32 about 3–5 m apart, both about 1 m high, with the a
 7. **Backend** (`backend/api.py`). FastAPI. Sends one inference message every 100 ms on `/ws`
    (format below) and CSI amplitude rows for the heat map on `/ws/csi`. The fall alert is latched for
    10 s and drives the buzzer.
-8. **Dashboard** (`dashboard/index.html`). Three.js 3D room with router, receiver, signal particles,
-   and a glowing figure posed by the detected class. It also shows confidence and intensity bars, a 60 s
-   activity history, a live CSI heat map, a fall banner, and a SIMULATED badge whenever the data is
-   simulated.
+8. **Dashboard** (`dashboard/index.html`). A "hologram digital twin" built with Three.js: a glass room
+   with a blueprint floor, the router sending Wi-Fi as expanding light waves, a particle stream to the
+   receiver that scatters around the person, and a figure made of about 2,800 light particles posed by the
+   detected class. When the room is empty, the figure dissolves into dust. Bloom post-processing adds the
+   glow. Panels show confidence and movement gauges, a 60 s activity history, a live CSI heat map, a
+   fall banner, and a SIMULATED badge whenever the data is simulated. `?lite=1` turns off the glow for
+   slow devices.
 
 Message format (10 per second):
 ```json
@@ -155,6 +158,7 @@ instead of the activity. Treat these numbers as an upper bound and as proof that
 | `docs/figures/synthetic_still_vs_moving.png` | raw vs filtered heat map + motion score | **synthetic** |
 | `docs/figures/dashboard_simulated_standing.png` | dashboard, desktop | **simulated** |
 | `docs/figures/dashboard_simulated_fall.png` | dashboard fall alert | **simulated** |
+| `docs/figures/dashboard_simulated_sitting.png`, `..._walking.png` | other poses | **simulated** |
 | `docs/figures/dashboard_simulated_phone.png` | dashboard on a phone-sized screen | **simulated** |
 | `ml/results/zenodo_*_confusion.png` | confusion matrices | **public dataset** |
 

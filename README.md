@@ -8,8 +8,9 @@ shows the result.
 No cameras, no wearables, no LLMs in the sensing pipeline.
 
 ![Dashboard with simulated data](docs/figures/dashboard_simulated_standing.png)
-*Dashboard running on **simulated** data (the ESP32 is not connected yet). The figure shows the
-detected activity class in a matching pose, not a measured body shape.*
+*"Hologram digital twin" dashboard running on **simulated** data (the ESP32 is not connected yet).
+The particle figure shows the detected activity class in a matching pose, not a measured body shape.
+Add `?lite=1` to the URL on slow devices.*
 
 ## Status
 
@@ -66,7 +67,7 @@ python backend/api.py --source serial --model models/<model>.pkl
 | `firmware/csi_recv_router/` | ESP32 firmware (from Espressif esp-csi), ready to build |
 | `backend/` | `csi_parser.py`, `record.py`, `processing.py`, `features.py`, `live.py`, `simulator.py`, `buzzer.py`, `api.py` |
 | `ml/` | `train_eval.py` (grouped cross-validation), `practice_zenodo.py`, `results/` |
-| `dashboard/` | `index.html` (Three.js r187 served locally from `vendor/`) |
+| `dashboard/` | `index.html` (Three.js r187 + bloom add-ons served locally from `vendor/`) |
 | `tests/` | pytest tests (fixtures and synthetic data, clearly labelled) |
 | `data/raw/`, `data/processed/`, `data/public/` | recordings (git-ignored), processed data, public datasets |
 | `docs/` | plan, setup notes, report notes, figures |

@@ -3,74 +3,113 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wi-FiSense 3D</title>
+<title>Wi-FiSense 3D · Digital Twin</title>
 <style>
   :root {
-    --bg: #0b1020; --panel: rgba(16, 22, 40, 0.86); --line: rgba(140, 170, 255, 0.18);
-    --text: #e6ecff; --muted: #8d9bc0; --accent: #4fc3f7; --danger: #ef5350; --warn: #ffb74d;
+    --bg: #040714; --text: #e8f1ff; --muted: #7f93bd; --line: rgba(120, 200, 255, 0.16);
+    --accent: #38e8ff; --danger: #ff4d6d; --warn: #ffb547; --act: #38e8ff;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
-    font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden;
+    font: 14px/1.4 "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   #scene { position: fixed; inset: 0; }
-  .panel { position: fixed; background: var(--panel); border: 1px solid var(--line);
-    border-radius: 12px; backdrop-filter: blur(6px); }
-  header { position: fixed; top: 12px; left: 12px; display: flex; align-items: center; gap: 10px; }
-  header h1 { margin: 0; font-size: 18px; letter-spacing: 0.5px; }
-  header h1 span { color: var(--accent); }
-  .conn { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted);
-    padding: 4px 10px; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--danger); }
-  .dot.ok { background: #66bb6a; box-shadow: 0 0 8px #66bb6a; }
-  #stats { top: 56px; left: 12px; width: 270px; padding: 14px; }
-  .label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
-  #activity { font-size: 30px; font-weight: 700; margin: 2px 0 10px; transition: color .3s; }
-  .row { display: flex; justify-content: space-between; align-items: baseline; margin: 8px 0 3px; }
-  .row b { font-variant-numeric: tabular-nums; }
-  .bar { height: 8px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden; }
-  .bar > div { height: 100%; width: 0; border-radius: 4px; transition: width .25s, background .3s; }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-  .cell { background: rgba(255,255,255,0.04); border-radius: 8px; padding: 6px 8px; }
-  .cell b { display: block; font-size: 16px; font-variant-numeric: tabular-nums; }
-  #history { width: 100%; height: 16px; display: block; margin-top: 4px; border-radius: 4px; }
-  .legend { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 6px; font-size: 11px; color: var(--muted); }
-  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
-  #heat { right: 12px; bottom: 44px; width: min(460px, calc(100vw - 24px)); padding: 10px 12px; }
-  #heat canvas { width: 100%; height: 130px; display: block; border-radius: 6px; image-rendering: pixelated; background: #000; }
-  .axis { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-top: 3px; }
-  #sim { top: 12px; right: 12px; padding: 8px 14px; border-color: var(--warn); color: var(--warn);
-    font-weight: 700; letter-spacing: 0.5px; display: none; }
-  #sim small { display: block; font-weight: 400; color: var(--muted); letter-spacing: 0; }
-  #notice { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 14px 20px;
-    text-align: center; display: none; }
-  #fall { position: fixed; top: 0; left: 0; right: 0; padding: 14px; text-align: center; display: none;
-    background: rgba(198, 40, 40, 0.92); font-size: 22px; font-weight: 800; letter-spacing: 1px;
-    animation: pulse 1s infinite; z-index: 5; }
-  #fall button { margin-left: 14px; font: inherit; font-size: 13px; font-weight: 600; padding: 4px 12px;
-    border-radius: 6px; border: 1px solid #fff; background: transparent; color: #fff; cursor: pointer; }
+  .glass { position: fixed; border-radius: 16px; border: 1px solid var(--line);
+    background: linear-gradient(140deg, rgba(22, 34, 70, 0.62), rgba(8, 12, 30, 0.42));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 40px rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); }
+  .label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 1.4px; color: var(--muted); }
+
+  header { position: fixed; top: 14px; left: 16px; display: flex; align-items: center; gap: 12px; z-index: 2; }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo svg { filter: drop-shadow(0 0 6px var(--accent)); }
+  .logo h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: 0.4px; }
+  .logo h1 span { color: var(--accent); text-shadow: 0 0 12px rgba(56, 232, 255, 0.7); }
+  .logo small { display: block; font-size: 10px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
+  .conn { position: static; display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px;
+    font-size: 11.5px; color: var(--muted); border-radius: 999px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--danger); }
+  .dot.ok { background: #34f5a4; box-shadow: 0 0 10px #34f5a4; }
+
+  #stats { top: 72px; left: 16px; width: 292px; padding: 16px 16px 14px; }
+  #activity { font-size: 32px; font-weight: 800; letter-spacing: 1px; margin: 2px 0 12px;
+    color: var(--act); text-shadow: 0 0 18px color-mix(in srgb, var(--act) 70%, transparent); transition: color .4s; }
+  .gauges { display: flex; gap: 14px; }
+  .gauge { flex: 1; display: flex; align-items: center; gap: 10px; }
+  .gauge svg { width: 58px; height: 58px; transform: rotate(-90deg); }
+  .gauge circle { fill: none; stroke-width: 6; }
+  .gauge .track { stroke: rgba(255, 255, 255, 0.08); }
+  .gauge .val { stroke-linecap: round; transition: stroke-dashoffset .35s, stroke .4s;
+    filter: drop-shadow(0 0 4px currentColor); }
+  .gauge b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+  .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+  .chip { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 10px; padding: 6px 9px; }
+  .chip b { display: block; font-size: 15px; font-variant-numeric: tabular-nums; margin-top: 1px; }
+  #historyWrap { margin-top: 12px; }
+  #history { width: 100%; height: 10px; display: block; margin-top: 6px; border-radius: 5px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 3px 10px; margin-top: 7px; font-size: 10.5px; color: var(--muted); }
+  .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px;
+    vertical-align: 0; box-shadow: 0 0 6px currentColor; }
+
+  #heat { right: 16px; bottom: 46px; width: min(440px, calc(100vw - 32px)); padding: 12px 14px; }
+  #heat .top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  #heat canvas { width: 100%; height: 120px; display: block; border-radius: 8px; image-rendering: pixelated;
+    background: #000; box-shadow: 0 0 0 1px rgba(120, 200, 255, 0.12); }
+  .axis { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-top: 4px; }
+
+  #sim { top: 14px; right: 16px; padding: 8px 14px 8px 30px; border-color: rgba(255, 181, 71, 0.5);
+    color: var(--warn); font-weight: 700; font-size: 12.5px; letter-spacing: 1px; display: none; border-radius: 999px; }
+  #sim::before { content: ""; position: absolute; left: 13px; top: 50%; width: 8px; height: 8px; margin-top: -4px;
+    border-radius: 50%; background: var(--warn); box-shadow: 0 0 10px var(--warn); animation: blink 1.4s infinite; }
+  #sim small { font-weight: 500; color: var(--muted); letter-spacing: 0; margin-left: 6px; }
+  #notice { top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 16px 22px; text-align: center;
+    display: none; z-index: 3; }
+
+  #fall { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); padding: 12px 18px 12px 22px;
+    display: none; align-items: center; gap: 14px; z-index: 5; border-radius: 14px;
+    background: rgba(160, 20, 45, 0.85); border: 1px solid rgba(255, 120, 140, 0.7);
+    box-shadow: 0 0 40px rgba(255, 77, 109, 0.6); font-size: 18px; font-weight: 800; letter-spacing: 2px;
+    animation: alarm 1s infinite; }
+  #fall button { font: inherit; font-size: 12px; font-weight: 600; letter-spacing: 0.5px; padding: 6px 12px;
+    border-radius: 8px; border: 1px solid #fff; background: transparent; color: #fff; cursor: pointer; }
   #vignette { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s;
-    box-shadow: inset 0 0 160px 40px rgba(239, 83, 80, 0.55); }
-  @keyframes pulse { 50% { background: rgba(120, 20, 20, 0.92); } }
-  footer { position: fixed; left: 12px; right: 12px; bottom: 10px; font-size: 11px; color: var(--muted);
+    box-shadow: inset 0 0 180px 50px rgba(255, 77, 109, 0.5); }
+  @keyframes alarm { 50% { box-shadow: 0 0 10px rgba(255, 77, 109, 0.3); background: rgba(110, 10, 30, 0.85); } }
+  @keyframes blink { 50% { opacity: 0.25; } }
+
+  .tag { position: fixed; left: 0; top: 0; pointer-events: none; white-space: nowrap; transform: translate(-50%, -100%);
+    font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted);
+    padding: 3px 8px; border-radius: 6px; background: rgba(6, 10, 26, 0.55); border: 1px solid var(--line); }
+  .tag.person { font-size: 12px; font-weight: 700; color: var(--act); border-color: color-mix(in srgb, var(--act) 45%, transparent);
+    text-shadow: 0 0 8px color-mix(in srgb, var(--act) 60%, transparent); transition: opacity .4s; }
+  footer { position: fixed; left: 16px; right: 16px; bottom: 12px; font-size: 11px; color: var(--muted);
     text-align: center; pointer-events: none; }
+
   @media (max-width: 720px) {
-    #stats { top: auto; bottom: 186px; left: 8px; right: 8px; width: auto; padding: 10px 12px; }
-    #activity { font-size: 24px; margin-bottom: 2px; }
-    #stats .row { margin: 4px 0 2px; }
-    #heat { left: 8px; right: 8px; width: auto; bottom: 52px; padding: 8px 10px; }
-    #heat canvas { height: 80px; }
-    #heat .label { font-size: 10px; }
-    #sim { top: 52px; padding: 6px 10px; }
-    .grid2 { grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
-    .cell { padding: 4px 6px; }
-    .cell .label { font-size: 9px; letter-spacing: 0.3px; }
-    .cell b { font-size: 14px; }
-    #history, #historyLabel, .legend { display: none; }
+    header { top: 10px; left: 10px; }
+    .logo small { display: none; }
+    #stats { top: auto; bottom: 178px; left: 8px; right: 8px; width: auto; padding: 12px; }
+    #activity { font-size: 24px; margin-bottom: 6px; }
+    .gauge svg { width: 44px; height: 44px; }
+    .gauge b { font-size: 15px; }
+    .chips { grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+    .chip { padding: 4px 6px; }
+    .chip .label { font-size: 8.5px; letter-spacing: 0.4px; }
+    .chip b { font-size: 13px; }
+    #historyWrap { display: none; }
+    #heat { left: 8px; right: 8px; width: auto; bottom: 50px; padding: 9px 10px; }
+    #heat canvas { height: 76px; }
+    #sim { top: 54px; right: 8px; }
+    #sim small { display: none; }
+    #fall { top: 54px; font-size: 15px; }
     footer { font-size: 10px; bottom: 6px; }
+    .tag { font-size: 9.5px; }
   }
 </style>
 <script type="importmap">
-  { "imports": { "three": "./static/vendor/three.module.min.js" } }
+  { "imports": {
+      "three": "./static/vendor/three.module.min.js",
+      "three/addons/": "./static/vendor/jsm/" } }
 </script>
 </head>
 <body>
@@ -78,263 +117,442 @@
 <div id="vignette"></div>
 
 <header>
-  <h1>Wi-FiSense <span>3D</span></h1>
-  <div class="panel conn" style="position:static"><span class="dot" id="dot"></span><span id="conn">connecting...</span></div>
+  <div class="logo">
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#38e8ff" stroke-width="1.8" stroke-linecap="round">
+      <path d="M2.5 9a14 14 0 0 1 19 0"/><path d="M5.5 12.3a9.5 9.5 0 0 1 13 0"/><path d="M8.6 15.6a5 5 0 0 1 6.8 0"/>
+      <circle cx="12" cy="19" r="1.3" fill="#38e8ff"/></svg>
+    <div><h1>Wi-FiSense <span>3D</span></h1><small>CSI digital twin</small></div>
+  </div>
+  <div class="glass conn"><span class="dot" id="dot"></span><span id="conn">connecting...</span></div>
 </header>
 
-<div id="sim" class="panel">SIMULATED DATA<small>not real sensor output</small></div>
+<div id="sim" class="glass">SIMULATED DATA<small>not real sensor output</small></div>
 <div id="fall">⚠ FALL DETECTED <button id="ack">Acknowledge</button></div>
-<div id="notice" class="panel"></div>
+<div id="notice" class="glass"></div>
 
-<section id="stats" class="panel">
+<section id="stats" class="glass">
   <div class="label">Detected activity</div>
   <div id="activity">-</div>
-  <div class="row"><span class="label">Confidence</span><b id="confv">-</b></div>
-  <div class="bar"><div id="confb"></div></div>
-  <div class="row"><span class="label">Movement intensity</span><b id="intv">-</b></div>
-  <div class="bar"><div id="intb"></div></div>
-  <div class="grid2">
-    <div class="cell"><span class="label">Presence</span><b id="presence">-</b></div>
-    <div class="cell"><span class="label">Pkts/s</span><b id="pps">-</b></div>
-    <div class="cell"><span class="label">Receiver</span><b id="rx" style="font-size:12px">-</b></div>
-    <div class="cell"><span class="label">Msgs/s</span><b id="ups">-</b></div>
+  <div class="gauges">
+    <div class="gauge"><svg viewBox="0 0 60 60"><circle class="track" cx="30" cy="30" r="25"/>
+      <circle class="val" id="confRing" cx="30" cy="30" r="25"/></svg>
+      <div><span class="label">Confidence</span><b id="confv">-</b></div></div>
+    <div class="gauge"><svg viewBox="0 0 60 60"><circle class="track" cx="30" cy="30" r="25"/>
+      <circle class="val" id="intRing" cx="30" cy="30" r="25"/></svg>
+      <div><span class="label">Movement</span><b id="intv">-</b></div></div>
   </div>
-  <div class="row" id="historyLabel"><span class="label">Last 60 s</span></div>
-  <canvas id="history" width="300" height="16"></canvas>
-  <div class="legend" id="legend"></div>
+  <div class="chips">
+    <div class="chip"><span class="label">Presence</span><b id="presence">-</b></div>
+    <div class="chip"><span class="label">Pkts/s</span><b id="pps">-</b></div>
+    <div class="chip"><span class="label">Receiver</span><b id="rx" style="font-size:12px">-</b></div>
+    <div class="chip"><span class="label">Msgs/s</span><b id="ups">-</b></div>
+  </div>
+  <div id="historyWrap">
+    <div class="label">Last 60 s</div>
+    <canvas id="history" width="300" height="10"></canvas>
+    <div class="legend" id="legend"></div>
+  </div>
 </section>
 
-<section id="heat" class="panel">
-  <div class="row" style="margin-top:0"><span class="label">Live CSI amplitude (subcarrier × time)</span><b id="heatsrc" style="font-size:11px;color:var(--muted)"></b></div>
+<section id="heat" class="glass">
+  <div class="top"><span class="label">Live CSI · subcarrier × time</span><span class="label" id="heatsrc"></span></div>
   <canvas id="heatmap" width="600" height="52"></canvas>
   <div class="axis"><span>-6 s</span><span>subcarriers -26 … +26 (bottom → top)</span><span>now</span></div>
 </section>
 
-<footer>The figure shows the <b>detected activity class</b> in a matching pose. It is not a measured body
+<div class="tag" id="tagRouter">Router</div>
+<div class="tag" id="tagRx">ESP32 · RX</div>
+<div class="tag person" id="tagPerson"></div>
+
+<footer>The particle figure shows the <b>detected activity class</b> in a matching pose. It is not a measured body
 shape, and with one receiver its position in the room is illustrative.</footer>
 
 <script type="module">
 import * as THREE from "three";
-import { OrbitControls } from "./static/vendor/OrbitControls.js";
+import { OrbitControls } from "three/addons/OrbitControls.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
-// ---------- constants ----------
-const COLORS = { EMPTY: "#7a8699", STANDING: "#4fc3f7", SITTING: "#9575cd", WALKING: "#66bb6a",
-                 FALL: "#ef5350", NO_SIGNAL: "#ffb74d", NO_MODEL: "#ffb74d" };
+// ================= config =================
+const COLORS = { EMPTY: "#7d8fb3", STANDING: "#38e8ff", SITTING: "#a78bfa", WALKING: "#34f5a4",
+                 FALL: "#ff4d6d", NO_SIGNAL: "#ffb547", NO_MODEL: "#ffb547" };
+const NAMES = { NO_SIGNAL: "No signal", NO_MODEL: "No model" };
 const ROOM = { w: 5, d: 4, h: 2.6 };
-const ROUTER = new THREE.Vector3(-2.1, 1.0, -0.2);
-const RECEIVER = new THREE.Vector3(2.1, 1.0, 0.2);
+const ROUTER = new THREE.Vector3(-2.15, 1.0, -0.3);
+const RECEIVER = new THREE.Vector3(2.15, 1.0, 0.3);
 const params = new URLSearchParams(location.search);
 const SERVER = params.get("server") || location.host;
 const WS_PROTO = location.protocol === "https:" ? "wss" : "ws";
-
-// ---------- debug / error reporting (?debug=1) ----------
 const DEBUG = params.has("debug");
-let frames = 0;
+const NARROW = innerWidth <= 720;
+const LITE = params.has("lite");                 // ?lite=1 turns off bloom for slow devices
+const DENSITY = NARROW ? 0.65 : 1;
+const $ = (id) => document.getElementById(id);
+
 function showError(msg) {
-  const n = document.getElementById("notice");
-  n.style.display = "block"; n.innerHTML = `<b>3D view problem</b><br><small>${msg}</small>`;
+  const n = $("notice"); n.style.display = "block"; n.innerHTML = `<b>3D view problem</b><br><small>${msg}</small>`;
 }
 if (DEBUG) addEventListener("error", (e) => showError(e.message));
 if (DEBUG && params.get("hold")) {  // test helper: a slow image delays the page "load" event
   const img = new Image(); img.src = params.get("hold"); img.style.display = "none"; document.body.appendChild(img);
 }
 
-// ---------- renderer / scene ----------
-const container = document.getElementById("scene");
-let renderer;
+// ================= renderer =================
+const container = $("scene");
+let renderer, has3D = true;
 try {
-  renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: DEBUG });
+  renderer = new THREE.WebGLRenderer({ antialias: !LITE, preserveDrawingBuffer: DEBUG, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, NARROW ? 1.5 : 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.localClippingEnabled = true;
+  container.appendChild(renderer.domElement);
 } catch (e) {
-  // No WebGL (old phone, disabled in browser): keep the panels working without the 3D view
+  has3D = false;
   showError("This browser has no WebGL, so the 3D room is off. Stats and heat map still work.");
-  renderer = { setPixelRatio() {}, setSize() {}, render() {}, domElement: document.createElement("div") };
 }
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.setSize(innerWidth, innerHeight);
-container.appendChild(renderer.domElement);
+
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0b1020);
-scene.fog = new THREE.Fog(0x0b1020, 9, 20);
-const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.05, 100);
-camera.position.set(3.4, 3.6, 5.6);
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0, 0.8, 0);
-controls.enableDamping = true;
-controls.maxPolarAngle = Math.PI * 0.49;
-controls.minDistance = 2; controls.maxDistance = 14;
-
-scene.add(new THREE.HemisphereLight(0x8fb4ff, 0x10131f, 0.9));
-const key = new THREE.DirectionalLight(0xffffff, 0.6);
-key.position.set(3, 6, 4); scene.add(key);
-
-// ---------- room ----------
-const grid = new THREE.GridHelper(ROOM.w, 20, 0x2d3d6b, 0x1a2444);
-grid.scale.z = ROOM.d / ROOM.w; scene.add(grid);
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.w, ROOM.d),
-  new THREE.MeshStandardMaterial({ color: 0x121a33, roughness: 0.95 }));
-floor.rotation.x = -Math.PI / 2; floor.position.y = -0.001; scene.add(floor);
-const roomBox = new THREE.BoxGeometry(ROOM.w, ROOM.h, ROOM.d);
-const edges = new THREE.LineSegments(new THREE.EdgesGeometry(roomBox),
-  new THREE.LineBasicMaterial({ color: 0x4f6bb3, transparent: true, opacity: 0.5 }));
-edges.position.y = ROOM.h / 2; scene.add(edges);
-for (const [w, h, x, z, ry] of [[ROOM.w, ROOM.h, 0, -ROOM.d / 2, 0], [ROOM.d, ROOM.h, -ROOM.w / 2, 0, Math.PI / 2]]) {
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
-    new THREE.MeshBasicMaterial({ color: 0x2a3b70, transparent: true, opacity: 0.12, side: THREE.DoubleSide }));
-  wall.position.set(x, h / 2, z); wall.rotation.y = ry; scene.add(wall);
-}
-
-// ---------- devices ----------
-function device(color, label, withAntennas) {
-  const g = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.BoxGeometry(withAntennas ? 0.32 : 0.12, 0.06, withAntennas ? 0.2 : 0.06),
-    new THREE.MeshStandardMaterial({ color: 0x1d2745, emissive: color, emissiveIntensity: 0.35 }));
-  g.add(body);
-  const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.0),
-    new THREE.MeshStandardMaterial({ color: 0x33405f }));
-  stand.position.y = -0.5; g.add(stand);
-  if (withAntennas) for (const x of [-0.12, 0.12]) {
-    const a = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.18),
-      new THREE.MeshStandardMaterial({ color: 0x33405f }));
-    a.position.set(x, 0.12, -0.08); g.add(a);
+scene.background = new THREE.Color(0x040714);
+scene.fog = new THREE.FogExp2(0x040714, 0.055);
+const camera = new THREE.PerspectiveCamera(46, innerWidth / innerHeight, 0.05, 100);
+const CAM0 = new THREE.Vector3(3.8, 2.6, 4.7);
+camera.position.copy(CAM0);
+let controls = null, composer = null, bloom = null;
+if (has3D) {
+  controls = new OrbitControls(camera, renderer.domElement);
+  controls.target.set(0, 0.8, 0.2);
+  controls.enableDamping = true;
+  controls.maxPolarAngle = Math.PI * 0.48;
+  controls.minDistance = 2.5; controls.maxDistance = 13;
+  controls.autoRotate = !DEBUG; controls.autoRotateSpeed = 0.35;
+  let resume;
+  controls.addEventListener("start", () => { controls.autoRotate = false; clearTimeout(resume); });
+  controls.addEventListener("end", () => { resume = setTimeout(() => (controls.autoRotate = !DEBUG), 8000); });
+  if (!LITE) {
+    composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.8, 0.5, 0.22);
+    composer.addPass(bloom);
+    composer.addPass(new OutputPass());
   }
-  const led = new THREE.PointLight(color, 0.8, 1.5); g.add(led);
-  g.add(textSprite(label, "#" + new THREE.Color(color).getHexString(), 0.32));
+}
+scene.add(new THREE.HemisphereLight(0x6fa8ff, 0x050814, 0.6));
+
+// ================= shared shaders =================
+const POINT_VS = `
+  attribute vec3 aColor; attribute float aSize; uniform float uScale; varying vec3 vColor;
+  void main() {
+    vColor = aColor;
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    gl_PointSize = aSize * uScale / -mv.z;
+    gl_Position = projectionMatrix * mv;
+  }`;
+const POINT_FS = `
+  varying vec3 vColor;
+  void main() {
+    float d = length(gl_PointCoord - 0.5);
+    if (d > 0.5) discard;
+    float a = pow(1.0 - d * 2.0, 1.6);
+    gl_FragColor = vec4(vColor * a, a);
+  }`;
+const pointMaterials = [];
+function pointMaterial() {
+  const m = new THREE.ShaderMaterial({ vertexShader: POINT_VS, fragmentShader: POINT_FS,
+    uniforms: { uScale: { value: 500 } }, transparent: true, depthWrite: false,
+    blending: THREE.AdditiveBlending });
+  pointMaterials.push(m); return m;
+}
+function pointCloud(n) {
+  const g = new THREE.BufferGeometry();
+  const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), size = new Float32Array(n);
+  g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  g.setAttribute("aColor", new THREE.BufferAttribute(col, 3));
+  g.setAttribute("aSize", new THREE.BufferAttribute(size, 1));
+  const pts = new THREE.Points(g, pointMaterial()); pts.frustumCulled = false;
+  return { pts, g, pos, col, size, n };
+}
+const ROOM_CLIP = [
+  new THREE.Plane(new THREE.Vector3(1, 0, 0), ROOM.w / 2), new THREE.Plane(new THREE.Vector3(-1, 0, 0), ROOM.w / 2),
+  new THREE.Plane(new THREE.Vector3(0, 0, 1), ROOM.d / 2), new THREE.Plane(new THREE.Vector3(0, 0, -1), ROOM.d / 2),
+  new THREE.Plane(new THREE.Vector3(0, -1, 0), ROOM.h), new THREE.Plane(new THREE.Vector3(0, 1, 0), 0),
+];
+
+// ================= blueprint floor =================
+const floorMat = new THREE.ShaderMaterial({
+  uniforms: { uColor: { value: new THREE.Color(0x38e8ff) }, uSize: { value: new THREE.Vector2(ROOM.w, ROOM.d) },
+              uTime: { value: 0 }, uPerson: { value: new THREE.Vector2() }, uAct: { value: new THREE.Color(0x38e8ff) },
+              uPresent: { value: 0 } },
+  vertexShader: `varying vec2 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xz;
+    gl_Position = projectionMatrix * viewMatrix * w; }`,
+  fragmentShader: `
+    uniform vec3 uColor; uniform vec2 uSize; uniform float uTime; uniform vec2 uPerson; uniform vec3 uAct; uniform float uPresent;
+    varying vec2 vW;
+    float grid(vec2 p, float s, float w) { vec2 q = p / s; vec2 g = abs(fract(q - 0.5) - 0.5) / fwidth(q);
+      return 1.0 - min(min(g.x, g.y) / w, 1.0); }
+    void main() {
+      vec2 e = uSize * 0.5 - abs(vW);
+      if (min(e.x, e.y) < 0.0) discard;
+      float minor = grid(vW, 0.25, 1.0), major = grid(vW, 1.0, 1.4);
+      float border = exp(-min(e.x, e.y) * 18.0);
+      float fade = 1.0 - smoothstep(0.2, 1.1, length(vW / uSize * 1.6));
+      float sweep = exp(-pow((vW.x + uSize.x * 0.5 - mod(uTime * 1.2, uSize.x * 1.6)) * 3.0, 2.0));
+      float pd = length(vW - uPerson);
+      float rp = mod(uTime * 0.8, 1.4);
+      float halo = uPresent * (exp(-pd * pd * 3.0) * 0.35 + exp(-pow((pd - rp) * 14.0, 2.0)) * 0.5 * (1.0 - rp / 1.4));
+      vec3 col = vec3(0.012, 0.02, 0.05);
+      col += uColor * (minor * 0.035 + major * 0.11) * (0.3 + 0.7 * fade);
+      col += uColor * border * 0.35 + uColor * sweep * major * 0.25;
+      col += uAct * halo * 0.6;
+      gl_FragColor = vec4(col, 1.0);
+    }`,
+});
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(ROOM.w, ROOM.d), floorMat);
+floor.rotation.x = -Math.PI / 2; scene.add(floor);
+
+// ================= glass walls + edges =================
+const wallMat = new THREE.ShaderMaterial({
+  uniforms: { uTime: { value: 0 }, uColor: { value: new THREE.Color(0x38e8ff) } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+  fragmentShader: `uniform float uTime; uniform vec3 uColor; varying vec2 vUv;
+    void main(){ float a = 0.03 + 0.10 * pow(1.0 - vUv.y, 2.0);
+      a += 0.05 * exp(-pow((vUv.y - fract(uTime * 0.12)) * 40.0, 2.0));
+      float lines = step(0.985, fract(vUv.y * 26.0)) * 0.025;
+      gl_FragColor = vec4(uColor * (a + lines), a + lines); }`,
+  transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+});
+for (const [w, x, z, ry] of [[ROOM.w, 0, -ROOM.d / 2, 0], [ROOM.d, -ROOM.w / 2, 0, Math.PI / 2]]) {
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(w, ROOM.h), wallMat);
+  wall.position.set(x, ROOM.h / 2, z); wall.rotation.y = ry; scene.add(wall);
+}
+const roomEdges = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(ROOM.w, ROOM.h, ROOM.d)),
+  new THREE.LineBasicMaterial({ color: 0x38e8ff, transparent: true, opacity: 0.35 }));
+roomEdges.position.y = ROOM.h / 2; scene.add(roomEdges);
+
+// ================= devices =================
+const darkMat = new THREE.MeshStandardMaterial({ color: 0x0a1226, roughness: 0.4, metalness: 0.6 });
+function glowEdges(geo, color, opacity = 1) {
+  return new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color, transparent: true, opacity }));
+}
+function makeDevice(kind) {
+  const isRouter = kind === "router", g = new THREE.Group(), color = isRouter ? 0x38e8ff : 0x34f5a4;
+  const bodyGeo = isRouter ? new THREE.BoxGeometry(0.36, 0.06, 0.24) : new THREE.BoxGeometry(0.14, 0.02, 0.07);
+  g.add(new THREE.Mesh(bodyGeo, darkMat)); g.add(glowEdges(bodyGeo, color));
+  const led = new THREE.Mesh(new THREE.BoxGeometry(isRouter ? 0.2 : 0.03, 0.008, 0.008),
+    new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  led.position.set(0, isRouter ? 0.0 : 0.014, isRouter ? 0.121 : 0); g.add(led); g.userData.led = led;
+  for (const x of isRouter ? [-0.14, 0, 0.14] : [0.06]) {
+    const a = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.01, isRouter ? 0.22 : 0.08), darkMat);
+    a.position.set(x, isRouter ? 0.14 : 0.05, isRouter ? -0.09 : 0); g.add(a);
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.014), new THREE.MeshBasicMaterial({ color }));
+    tip.position.set(x, isRouter ? 0.25 : 0.09, isRouter ? -0.09 : 0); g.add(tip);
+  }
+  const stand = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, -0.03, 0), new THREE.Vector3(0, -1.0, 0)]),
+    new THREE.LineDashedMaterial({ color, dashSize: 0.04, gapSize: 0.04, transparent: true, opacity: 0.5 }));
+  stand.computeLineDistances(); g.add(stand);
+  const pad = new THREE.Mesh(new THREE.RingGeometry(0.1, 0.12, 40), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.6 }));
+  pad.rotation.x = -Math.PI / 2; pad.position.y = -0.995; g.add(pad);
   return g;
 }
-function textSprite(text, color, y) {
-  const c = document.createElement("canvas"); c.width = 256; c.height = 64;
-  const ctx = c.getContext("2d");
-  ctx.font = "600 30px system-ui, sans-serif"; ctx.fillStyle = color; ctx.textAlign = "center";
-  ctx.fillText(text, 128, 42);
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
-  s.scale.set(0.8, 0.2, 1); s.position.y = y; return s;
-}
-const router = device(0x4fc3f7, "Router", true); router.position.copy(ROUTER); scene.add(router);
-const rx = device(0x66bb6a, "ESP32 RX", false); rx.position.copy(RECEIVER); scene.add(rx);
+const router = makeDevice("router"); router.position.copy(ROUTER); scene.add(router);
+const rxDev = makeDevice("rx"); rxDev.position.copy(RECEIVER); rxDev.rotation.y = -0.3; scene.add(rxDev);
 
-// ---------- signal particles ----------
-const N = 700;
-const pGeo = new THREE.BufferGeometry();
-const pPos = new Float32Array(N * 3), pCol = new Float32Array(N * 3);
-const pT = new Float32Array(N), pOff = new Float32Array(N * 3), pSpeed = new Float32Array(N);
-for (let i = 0; i < N; i++) {
-  pT[i] = Math.random();
-  pOff[i * 3] = (Math.random() - 0.5) * 1.6; pOff[i * 3 + 1] = (Math.random() - 0.5) * 1.4;
-  pOff[i * 3 + 2] = (Math.random() - 0.5) * 2.4; pSpeed[i] = 0.18 + Math.random() * 0.12;
-}
-pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
-pGeo.setAttribute("color", new THREE.BufferAttribute(pCol, 3));
-const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ size: 0.045, vertexColors: true,
-  transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
-scene.add(particles);
-const rings = [];
-for (let i = 0; i < 3; i++) {
-  const r = new THREE.Mesh(new THREE.RingGeometry(0.98, 1.0, 64),
-    new THREE.MeshBasicMaterial({ color: 0x4fc3f7, transparent: true, opacity: 0, side: THREE.DoubleSide }));
-  r.position.copy(ROUTER); r.rotation.y = Math.PI / 2; r.userData.phase = i / 3; scene.add(r); rings.push(r);
+// ================= Wi-Fi wave shells =================
+const waveMat = () => new THREE.ShaderMaterial({
+  uniforms: { uColor: { value: new THREE.Color(0x38e8ff) }, uOpacity: { value: 0 } },
+  vertexShader: `#include <clipping_planes_pars_vertex>
+    varying vec3 vN; varying vec3 vV;
+    void main(){ vec4 mvPosition = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal);
+      vV = normalize(-mvPosition.xyz); gl_Position = projectionMatrix * mvPosition;
+      #include <clipping_planes_vertex>
+    }`,
+  fragmentShader: `#include <clipping_planes_pars_fragment>
+    uniform vec3 uColor; uniform float uOpacity; varying vec3 vN; varying vec3 vV;
+    void main(){
+      #include <clipping_planes_fragment>
+      float f = pow(1.0 - abs(dot(vN, vV)), 2.5); gl_FragColor = vec4(uColor * f * uOpacity, f * uOpacity); }`,
+  transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+  clipping: true, clippingPlanes: ROOM_CLIP,
+});
+const waves = [];
+for (let i = 0; i < 4; i++) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), waveMat());
+  m.position.copy(ROUTER); m.userData.phase = i / 4; scene.add(m); waves.push(m);
 }
 
-// ---------- figure (pose = detected class, not measured) ----------
-const figMat = new THREE.MeshStandardMaterial({ color: 0x0d1a2e, emissive: 0x4fc3f7, emissiveIntensity: 1.1,
-  transparent: true, opacity: 0.9, roughness: 0.4 });
-function limb(len, r) {
-  const pivot = new THREE.Group();
-  const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, len - 2 * r, 6, 12), figMat);
-  m.position.y = -len / 2; pivot.add(m); pivot.userData.len = len; return pivot;
+// ================= signal stream (router -> receiver) =================
+const NB = Math.round(1100 * DENSITY);
+const beam = pointCloud(NB); scene.add(beam.pts);
+const bT = new Float32Array(NB), bOff = new Float32Array(NB * 3), bSpd = new Float32Array(NB);
+for (let i = 0; i < NB; i++) {
+  bT[i] = Math.random(); bSpd[i] = 0.12 + Math.random() * 0.1;
+  const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random());
+  bOff[i * 3] = Math.cos(a) * r; bOff[i * 3 + 1] = Math.sin(a) * r * 0.9; bOff[i * 3 + 2] = (Math.random() - 0.5) * 0.2;
+  beam.size[i] = 0.016 + Math.random() * 0.018;
 }
-const fig = new THREE.Group(); scene.add(fig);
-const pelvis = new THREE.Group(); fig.add(pelvis);
-const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.13, 0.36, 6, 12), figMat);
-torso.position.y = 0.3; pelvis.add(torso);
-const head = new THREE.Mesh(new THREE.SphereGeometry(0.11, 20, 16), figMat);
-head.position.y = 0.72; pelvis.add(head);
+
+// ================= ambient dust =================
+const ND = Math.round(500 * DENSITY);
+const dust = pointCloud(ND); scene.add(dust.pts);
+const dHome = new Float32Array(ND * 3);
+for (let i = 0; i < ND; i++) {
+  dHome[i * 3] = (Math.random() - 0.5) * ROOM.w * 0.96; dHome[i * 3 + 1] = Math.random() * ROOM.h * 0.95;
+  dHome[i * 3 + 2] = (Math.random() - 0.5) * ROOM.d * 0.96; dust.size[i] = 0.01 + Math.random() * 0.014;
+}
+
+// ================= skeleton rig (invisible; drives the particle figure) =================
+const rig = new THREE.Group(); scene.add(rig);
+const pelvis = new THREE.Group(); rig.add(pelvis);
+const chest = new THREE.Group(); chest.position.y = 0.05; pelvis.add(chest);
+const neck = new THREE.Group(); neck.position.y = 0.58; chest.add(neck);
 const J = {};
+function joint(parent, x, y) { const g = new THREE.Group(); g.position.set(x, y, 0); parent.add(g); return g; }
 for (const side of [-1, 1]) {
   const s = side < 0 ? "L" : "R";
-  const upperArm = limb(0.3, 0.045); upperArm.position.set(0.2 * side, 0.56, 0); pelvis.add(upperArm);
-  const foreArm = limb(0.28, 0.04); foreArm.position.y = -0.3; upperArm.add(foreArm);
-  const thigh = limb(0.45, 0.065); thigh.position.set(0.1 * side, 0, 0); pelvis.add(thigh);
-  const shin = limb(0.45, 0.055); shin.position.y = -0.45; thigh.add(shin);
-  Object.assign(J, { ["arm" + s]: upperArm, ["fore" + s]: foreArm, ["thigh" + s]: thigh, ["shin" + s]: shin });
+  J["arm" + s] = joint(chest, 0.21 * side, 0.5);
+  J["fore" + s] = joint(J["arm" + s], 0, -0.3);
+  J["thigh" + s] = joint(pelvis, 0.1 * side, 0);
+  J["shin" + s] = joint(J["thigh" + s], 0, -0.45);
 }
-const glow = new THREE.PointLight(0x4fc3f7, 1.2, 3); glow.position.y = 1.1; fig.add(glow);
-const chair = new THREE.Group();
+// body parts: [joint, centre y, radius, length, scaleX, scaleZ, share of particles]
+const PARTS = [
+  [chest, 0.27, 0.15, 0.3, 1.25, 0.75, 0.25], [pelvis, 0.0, 0.13, 0.08, 1.25, 0.8, 0.07],
+  [neck, 0.06, 0.05, 0.06, 1, 1, 0.02], [neck, 0.2, 0.105, 0.06, 0.95, 1.05, 0.1],
+  [J.armL, -0.15, 0.048, 0.22, 1, 1, 0.045], [J.armR, -0.15, 0.048, 0.22, 1, 1, 0.045],
+  [J.foreL, -0.14, 0.04, 0.22, 1, 1, 0.04], [J.foreR, -0.14, 0.04, 0.22, 1, 1, 0.04],
+  [J.thighL, -0.225, 0.07, 0.32, 1, 1, 0.09], [J.thighR, -0.225, 0.07, 0.32, 1, 1, 0.09],
+  [J.shinL, -0.23, 0.055, 0.36, 1, 1, 0.08], [J.shinR, -0.23, 0.055, 0.36, 1, 1, 0.08],
+];
+const NF = Math.round(2800 * DENSITY);
+const fig = pointCloud(NF); scene.add(fig.pts);
+const fPart = new Uint8Array(NF), fLocal = new Float32Array(NF * 3), fScatter = new Float32Array(NF * 3);
+const fPhase = new Float32Array(NF), fSpeed = new Float32Array(NF);
 {
-  const m = new THREE.MeshStandardMaterial({ color: 0x2b375a, transparent: true, opacity: 0.8 });
-  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.05, 0.45), m); seat.position.y = 0.45; chair.add(seat);
-  const back = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.5, 0.05), m); back.position.set(0, 0.7, -0.22); chair.add(back);
-  for (const [x, z] of [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]]) {
-    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.45, 0.04), m); leg.position.set(x, 0.225, z); chair.add(leg);
-  }
-  chair.position.set(0.2, 0, 0.9); chair.visible = false; scene.add(chair);
+  const total = PARTS.reduce((a, p) => a + p[6], 0);
+  let i = 0;
+  PARTS.forEach((p, k) => {
+    const [, cy, r, len, sx, sz] = p, count = k === PARTS.length - 1 ? NF - i : Math.round(NF * p[6] / total);
+    for (let c = 0; c < count && i < NF; c++, i++) {
+      // point on (or just inside) a capsule along y, centred at cy
+      const inside = Math.random() < 0.08 ? 0.6 + 0.4 * Math.random() : 1;
+      const capArea = 4 * Math.PI * r * r, cylArea = 2 * Math.PI * r * len;
+      let x, y, z;
+      if (Math.random() < cylArea / (cylArea + capArea)) {
+        const a = Math.random() * Math.PI * 2; x = Math.cos(a) * r; z = Math.sin(a) * r; y = (Math.random() - 0.5) * len;
+      } else {
+        const u = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, s = Math.sqrt(1 - u * u);
+        x = s * Math.cos(a) * r; z = s * Math.sin(a) * r; y = u * r + Math.sign(u) * len / 2;
+      }
+      fPart[i] = k; fLocal[i * 3] = x * inside * sx; fLocal[i * 3 + 1] = cy + y * inside; fLocal[i * 3 + 2] = z * inside * sz;
+      fScatter[i * 3] = (Math.random() - 0.5) * ROOM.w * 0.9; fScatter[i * 3 + 1] = 0.1 + Math.random() * 2.2;
+      fScatter[i * 3 + 2] = (Math.random() - 0.5) * ROOM.d * 0.9;
+      fig.pos[i * 3] = fScatter[i * 3]; fig.pos[i * 3 + 1] = fScatter[i * 3 + 1]; fig.pos[i * 3 + 2] = fScatter[i * 3 + 2];
+      fPhase[i] = Math.random() * 100; fSpeed[i] = 0.6 + Math.random() * 0.8;
+      fig.size[i] = 0.018 + Math.random() * 0.016;
+    }
+  });
 }
-// pose targets: hip height, root tilt, joint angles (radians, +x = swing forward)
+
+// projector ring + light column under the person
+const projector = new THREE.Group(); scene.add(projector);
+const ringMat = new THREE.MeshBasicMaterial({ color: 0x38e8ff, transparent: true, opacity: 0.5, side: THREE.DoubleSide,
+  blending: THREE.AdditiveBlending, depthWrite: false });
+const ring1 = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.45, 64), ringMat); ring1.rotation.x = -Math.PI / 2; ring1.position.y = 0.005;
+const ring2 = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.31, 64, 1, 0, Math.PI * 1.4), ringMat); ring2.rotation.x = -Math.PI / 2; ring2.position.y = 0.006;
+projector.add(ring1, ring2);
+const columnMat = new THREE.ShaderMaterial({
+  uniforms: { uColor: { value: new THREE.Color(0x38e8ff) }, uOpacity: { value: 0.5 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+  fragmentShader: `uniform vec3 uColor; uniform float uOpacity; varying vec2 vUv;
+    void main(){ float a = pow(1.0 - vUv.y, 3.0) * uOpacity * 0.1; gl_FragColor = vec4(uColor * a, a); }`,
+  transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+});
+const column = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.44, 2.3, 48, 1, true), columnMat);
+column.position.y = 1.15; projector.add(column);
+
+// wireframe chair (shown when SITTING)
+const chair = new THREE.Group();
+const chairMat = new THREE.LineBasicMaterial({ color: 0xa78bfa, transparent: true, opacity: 0 });
+for (const [w, h, d, x, y, z] of [[0.46, 0.04, 0.44, 0, 0.45, 0], [0.46, 0.5, 0.04, 0, 0.72, -0.21],
+  [0.03, 0.45, 0.03, -0.2, 0.225, -0.19], [0.03, 0.45, 0.03, 0.2, 0.225, -0.19],
+  [0.03, 0.45, 0.03, -0.2, 0.225, 0.19], [0.03, 0.45, 0.03, 0.2, 0.225, 0.19]]) {
+  const e = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, d)), chairMat);
+  e.position.set(x, y, z); chair.add(e);
+}
+chair.position.set(0.3, 0, 0.75); scene.add(chair);
+
+// ================= poses (class -> pose; NOT measured) =================
 const POSES = {
-  STANDING: { hip: 0.92, tilt: 0, thigh: 0, shin: 0, arm: 0.05, fore: -0.1, spread: 0.08 },
-  WALKING:  { hip: 0.92, tilt: 0, thigh: 0, shin: 0, arm: 0, fore: -0.3, spread: 0.06 },
-  SITTING:  { hip: 0.5, tilt: 0, thigh: -1.5, shin: 1.5, arm: -0.5, fore: -0.6, spread: 0.1 },
-  FALL:     { hip: 0.15, tilt: Math.PI / 2, thigh: -0.2, shin: 0.3, arm: -2.6, fore: -0.4, spread: 0.5 },
+  STANDING: { hip: 0.93, tilt: 0, lean: 0, thigh: 0, shin: 0, arm: 0.06, fore: -0.15, spread: 0.2, legSpread: 0.06 },
+  WALKING:  { hip: 0.93, tilt: 0, lean: 0.06, thigh: 0, shin: 0, arm: 0, fore: -0.35, spread: 0.16, legSpread: 0.03 },
+  SITTING:  { hip: 0.52, tilt: 0, lean: -0.08, thigh: -1.52, shin: 1.5, arm: -0.55, fore: -0.7, spread: 0.12, legSpread: 0.08 },
+  FALL:     { hip: 0.16, tilt: Math.PI / 2, lean: 0, thigh: -0.25, shin: 0.35, arm: -2.5, fore: -0.5, spread: 0.55, legSpread: 0.2 },
 };
-const pose = { ...POSES.STANDING, alpha: 0 };
-const figPos = new THREE.Vector3(0, 0, 0.6);
+const pose = { ...POSES.STANDING };
+let presence = 0;                                     // 0 = scattered dust, 1 = formed figure
+const figPos = new THREE.Vector3(0, 0, 0.5);
+const actColor = new THREE.Color(COLORS.STANDING), targetColor = new THREE.Color(COLORS.STANDING);
 
-// ---------- state ----------
-let state = { activity: "-", confidence: 0, movement_intensity: 0, presence: null, simulated: false,
-              fall_alert: false };
+// ================= state + UI =================
+let state = { activity: "-", confidence: 0, movement_intensity: 0, presence: null, simulated: false, fall_alert: false };
 let lastMsgAt = 0, msgTimes = [], fallAcked = false, prevFall = false;
-const history = [];
-
-// ---------- UI ----------
-const $ = (id) => document.getElementById(id);
+const actHistory = [];
 $("legend").innerHTML = ["EMPTY", "STANDING", "SITTING", "WALKING", "FALL"]
-  .map(k => `<span><i style="background:${COLORS[k]}"></i>${k.toLowerCase()}</span>`).join("");
+  .map(k => `<span style="color:${COLORS[k]}"><i style="background:${COLORS[k]}"></i><span style="color:var(--muted)">${k.toLowerCase()}</span></span>`).join("");
 $("ack").onclick = () => { fallAcked = true; $("fall").style.display = "none"; };
+const RING_LEN = 2 * Math.PI * 25;
+for (const id of ["confRing", "intRing"]) { $(id).style.strokeDasharray = RING_LEN; $(id).style.strokeDashoffset = RING_LEN; }
 
 function updateUI(m) {
-  const color = COLORS[m.activity] || "#e6ecff";
-  const names = { NO_SIGNAL: "No signal", NO_MODEL: "No model" };
-  $("activity").textContent = names[m.activity] || m.activity;
-  $("activity").style.color = color;
+  const color = COLORS[m.activity] || "#e8f1ff";
+  document.documentElement.style.setProperty("--act", color);
+  $("activity").textContent = NAMES[m.activity] || m.activity;
   $("confv").textContent = Math.round(m.confidence * 100) + "%";
-  $("confb").style.width = m.confidence * 100 + "%"; $("confb").style.background = color;
+  $("confRing").style.strokeDashoffset = RING_LEN * (1 - m.confidence);
+  $("confRing").style.stroke = color; $("confRing").style.color = color;
+  const ic = `hsl(${150 - 150 * m.movement_intensity}, 90%, 60%)`;
   $("intv").textContent = m.movement_intensity.toFixed(2);
-  $("intb").style.width = m.movement_intensity * 100 + "%";
-  $("intb").style.background = `hsl(${140 - 140 * m.movement_intensity}, 70%, 55%)`;
+  $("intRing").style.strokeDashoffset = RING_LEN * (1 - m.movement_intensity);
+  $("intRing").style.stroke = ic; $("intRing").style.color = ic;
   $("presence").textContent = m.presence === null ? "?" : m.presence ? "Yes" : "No";
   $("pps").textContent = m.packets_per_s; $("rx").textContent = m.receiver_id;
   $("sim").style.display = m.simulated ? "block" : "none";
-  $("heatsrc").textContent = m.simulated ? "SIMULATED" : "live ESP32";
+  $("heatsrc").textContent = m.simulated ? "simulated" : "live ESP32";
+  $("heatsrc").style.color = m.simulated ? "var(--warn)" : "#34f5a4";
   const n = $("notice");
   if (m.activity === "NO_SIGNAL") { n.style.display = "block";
     n.innerHTML = "<b>No CSI signal</b><br><small>Is the ESP32 connected and joined to the router?</small>"; }
   else if (m.activity === "NO_MODEL") { n.style.display = "block";
     n.innerHTML = "<b>CSI streaming, no model loaded</b><br><small>Movement intensity only. Start the backend with --model.</small>"; }
-  else n.style.display = "none";
+  else if (has3D) n.style.display = "none";
   if (m.fall_alert && !prevFall) fallAcked = false;
   prevFall = m.fall_alert;
-  $("fall").style.display = m.fall_alert && !fallAcked ? "block" : "none";
+  $("fall").style.display = m.fall_alert && !fallAcked ? "flex" : "none";
   $("vignette").style.opacity = m.fall_alert ? 1 : 0;
-  figMat.emissive.set(color); glow.color.set(color);
+  targetColor.set(color);
+  $("tagPerson").textContent = `${(NAMES[m.activity] || m.activity)} · ${Math.round(m.confidence * 100)}%`;
 }
 
 function drawHistory() {
   const c = $("history"), ctx = c.getContext("2d"), now = Date.now() / 1000;
-  ctx.fillStyle = "#151c33"; ctx.fillRect(0, 0, c.width, c.height);
-  for (let i = 0; i < history.length; i++) {
-    const [t, a] = history[i], t2 = i + 1 < history.length ? history[i + 1][0] : now;
+  ctx.clearRect(0, 0, c.width, c.height); ctx.fillStyle = "rgba(255,255,255,0.05)"; ctx.fillRect(0, 0, c.width, c.height);
+  for (let i = 0; i < actHistory.length; i++) {
+    const [t, a] = actHistory[i], t2 = i + 1 < actHistory.length ? actHistory[i + 1][0] : now;
     const x1 = c.width * (1 - (now - t) / 60), x2 = c.width * (1 - (now - t2) / 60);
     ctx.fillStyle = COLORS[a] || "#444"; ctx.fillRect(x1, 0, Math.max(1, x2 - x1 + 0.5), c.height);
   }
 }
 
-// ---------- heat map ----------
+// ================= heat map =================
 const heat = $("heatmap"), hctx = heat.getContext("2d");
 hctx.fillStyle = "#000"; hctx.fillRect(0, 0, heat.width, heat.height);
 let lo = null, hi = null;
-const VIRIDIS = [[68, 1, 84], [59, 82, 139], [33, 145, 140], [94, 201, 98], [253, 231, 37]];
+const CMAP = [[4, 7, 20], [20, 40, 110], [30, 120, 200], [56, 232, 255], [200, 255, 250]];
 function cmap(v) {
-  v = Math.min(1, Math.max(0, v)) * (VIRIDIS.length - 1);
-  const i = Math.min(VIRIDIS.length - 2, Math.floor(v)), f = v - i, a = VIRIDIS[i], b = VIRIDIS[i + 1];
+  v = Math.min(1, Math.max(0, v)) * (CMAP.length - 1);
+  const i = Math.min(CMAP.length - 2, Math.floor(v)), f = v - i, a = CMAP[i], b = CMAP[i + 1];
   return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
 }
 function pushRows(rows) {
@@ -357,7 +575,7 @@ function pushRows(rows) {
   hctx.putImageData(img, heat.width - n, 0);
 }
 
-// ---------- websockets ----------
+// ================= websockets =================
 function connect(path, onMsg, onState) {
   let ws, retry = 500;
   const open = () => {
@@ -375,10 +593,10 @@ connect("/ws", (m) => {
   state = m; lastMsgAt = performance.now();
   const now = Date.now() / 1000;
   msgTimes.push(now); msgTimes = msgTimes.filter(t => t > now - 2);
-  if (!history.length || history[history.length - 1][1] !== m.activity) history.push([now, m.activity]);
-  while (history.length > 1 && history[1][0] < now - 60) history.shift();
+  if (!actHistory.length || actHistory[actHistory.length - 1][1] !== m.activity) actHistory.push([now, m.activity]);
+  while (actHistory.length > 1 && actHistory[1][0] < now - 60) actHistory.shift();
   updateUI(m);
-}, (ok) => { $("dot").classList.toggle("ok", ok); $("conn").textContent = ok ? `connected · ${SERVER}` : "disconnected, retrying..."; });
+}, (ok) => { $("dot").classList.toggle("ok", ok); $("conn").textContent = ok ? `live · ${SERVER}` : "reconnecting..."; });
 connect("/ws/csi", (m) => pushRows(m.rows));
 setInterval(() => {
   $("ups").textContent = (msgTimes.length / 2).toFixed(1);
@@ -386,94 +604,167 @@ setInterval(() => {
   if (lastMsgAt && performance.now() - lastMsgAt > 3000) { $("conn").textContent = "no data for 3 s"; $("dot").classList.remove("ok"); }
 }, 500);
 
-// ---------- animation ----------
+// ================= animation =================
 const clock = new THREE.Clock();
-const tmp = new THREE.Vector3(), mid = new THREE.Vector3();
+const v = new THREE.Vector3(), personC = new THREE.Vector3(), goal = new THREE.Vector3();
 const lerp = (a, b, k) => a + (b - a) * k;
+const ease = (rate, dt) => 1 - Math.exp(-dt * rate);
+function placeTag(el, x, y, z, visible = true) {
+  v.set(x, y, z).project(camera);
+  const show = visible && v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
+  el.style.opacity = show ? 1 : 0;
+  if (show) el.style.transform = `translate(${(v.x * 0.5 + 0.5) * innerWidth}px, ${(-v.y * 0.5 + 0.5) * innerHeight}px) translate(-50%, -100%)`;
+}
+let frames = 0;
+
 function animate() {
   const dt = Math.min(clock.getDelta(), 0.1), t = clock.elapsedTime;
   const act = state.activity, intensity = state.movement_intensity || 0;
   const present = ["STANDING", "SITTING", "WALKING", "FALL"].includes(act);
-  const target = POSES[act] || pose;
-  const k = 1 - Math.exp(-dt * (act === "FALL" ? 6 : 4));
-  for (const p of ["hip", "tilt", "thigh", "shin", "arm", "fore", "spread"]) pose[p] = lerp(pose[p], target[p] ?? pose[p], k);
-  pose.alpha = lerp(pose.alpha, present ? 1 : 0, 1 - Math.exp(-dt * 3));
-  figMat.opacity = 0.9 * pose.alpha; fig.visible = pose.alpha > 0.02; glow.intensity = 1.2 * pose.alpha;
-  chair.visible = act === "SITTING" || (pose.hip < 0.8 && pose.tilt < 0.3 && pose.alpha > 0.05);
+  actColor.lerp(targetColor, ease(4, dt));
 
-  // illustrative position: walking loops an ellipse; otherwise ease to a fixed spot
-  let goal = new THREE.Vector3(0, 0, 0.6), heading = 0;
+  // ---- pose + position ----
+  const target = POSES[act] || pose, k = ease(act === "FALL" ? 5 : 3.5, dt);
+  for (const p in POSES.STANDING) pose[p] = lerp(pose[p], target[p] ?? pose[p], k);
+  presence = lerp(presence, present ? 1 : 0, ease(present ? 2.2 : 1.5, dt));
+  goal.set(0, 0, 0.5);
+  let heading = rig.rotation.y;
   if (act === "WALKING") {
-    const w = t * 0.45; goal.set(Math.cos(w) * 1.3, 0, Math.sin(w) * 0.9 + 0.2);
-    heading = Math.atan2(-Math.sin(w) * 1.3, Math.cos(w) * 0.9);
-  } else if (act === "SITTING") goal.set(0.2, 0, 0.9);  // on the chair seat
-  figPos.lerp(goal, act === "WALKING" ? 1 - Math.exp(-dt * 6) : 1 - Math.exp(-dt * 2));
-  fig.position.copy(figPos);
-  if (act === "WALKING") fig.rotation.y = heading;
-  else if (act === "SITTING") fig.rotation.y = lerp(fig.rotation.y, 0, k);  // face away from chair back
-  else if (act !== "FALL") fig.rotation.y = lerp(fig.rotation.y, -0.5, k);
-
-  const swing = act === "WALKING" ? Math.sin(t * 6) * 0.6 : 0;
-  const sway = act === "STANDING" ? Math.sin(t * 1.3) * 0.03 : 0;
-  pelvis.position.y = pose.hip + (act === "WALKING" ? Math.abs(Math.cos(t * 6)) * 0.03 : 0);
-  pelvis.rotation.x = -pose.tilt; pelvis.rotation.z = sway;
+    const w = t * 0.42; goal.set(Math.cos(w) * 1.35, 0, Math.sin(w) * 0.95 + 0.15);
+    heading = Math.atan2(-Math.sin(w) * 1.35, Math.cos(w) * 0.95);
+  } else if (act === "SITTING") { goal.set(0.3, 0, 0.78); heading = 0; }
+  else if (act !== "FALL") heading = 0.6;   // three-quarter view towards the default camera
+  figPos.lerp(goal, act === "WALKING" ? ease(5, dt) : ease(1.8, dt));
+  rig.position.copy(figPos);
+  let dh = heading - rig.rotation.y; dh = Math.atan2(Math.sin(dh), Math.cos(dh));
+  rig.rotation.y += dh * (act === "WALKING" ? ease(8, dt) : k);
+  const swing = act === "WALKING" ? Math.sin(t * 5.5) * 0.55 : 0;
+  const breathe = Math.sin(t * 1.6) * 0.012;
+  pelvis.position.y = pose.hip + (act === "WALKING" ? Math.abs(Math.cos(t * 5.5)) * 0.035 : 0);
+  pelvis.rotation.x = -pose.tilt; chest.rotation.x = pose.lean + breathe;
+  pelvis.rotation.z = act === "STANDING" ? Math.sin(t * 1.1) * 0.025 : 0;
   J.thighL.rotation.x = pose.thigh + swing; J.thighR.rotation.x = pose.thigh - swing;
-  J.shinL.rotation.x = pose.shin + Math.max(0, -swing) * 0.8; J.shinR.rotation.x = pose.shin + Math.max(0, swing) * 0.8;
-  J.armL.rotation.x = pose.arm - swing * 0.8; J.armR.rotation.x = pose.arm + swing * 0.8;
+  J.shinL.rotation.x = pose.shin + Math.max(0, -swing) * 0.9; J.shinR.rotation.x = pose.shin + Math.max(0, swing) * 0.9;
+  J.armL.rotation.x = pose.arm - swing * 0.75; J.armR.rotation.x = pose.arm + swing * 0.75;
   J.foreL.rotation.x = pose.fore; J.foreR.rotation.x = pose.fore;
   J.armL.rotation.z = -pose.spread; J.armR.rotation.z = pose.spread;
-  J.thighL.rotation.z = -pose.spread * 0.4; J.thighR.rotation.z = pose.spread * 0.4;
+  J.thighL.rotation.z = -pose.legSpread; J.thighR.rotation.z = pose.legSpread;
+  rig.updateMatrixWorld(true);
 
-  // particles: router -> receiver along curved paths, disturbed near the person by intensity
-  const disturb = (present ? 0.15 + intensity : 0.05);
-  const base = new THREE.Color(0x4fc3f7), hot = new THREE.Color(COLORS[act] || "#4fc3f7");
-  const personC = new THREE.Vector3(figPos.x, 0.9, figPos.z);
-  for (let i = 0; i < N; i++) {
-    pT[i] += dt * pSpeed[i] * (1 + intensity * 0.8);
-    if (pT[i] > 1) pT[i] -= 1;
-    const s = pT[i], bulge = Math.sin(Math.PI * s);
-    tmp.lerpVectors(ROUTER, RECEIVER, s);
-    tmp.x += pOff[i * 3] * 0.05 * bulge;
-    tmp.y += pOff[i * 3 + 1] * bulge * 0.9;
-    tmp.z += pOff[i * 3 + 2] * bulge;
-    const d = tmp.distanceTo(personC), near = Math.exp(-d * d * 2.5) * pose.alpha;
-    const jit = near * disturb * 0.25;
-    tmp.x += Math.sin(t * 9 + i) * jit; tmp.y += Math.cos(t * 7 + i * 1.3) * jit; tmp.z += Math.sin(t * 8 + i * 0.7) * jit;
-    pPos[i * 3] = tmp.x; pPos[i * 3 + 1] = tmp.y; pPos[i * 3 + 2] = tmp.z;
-    mid.set(base.r, base.g, base.b).lerp(new THREE.Vector3(hot.r, hot.g, hot.b), Math.min(1, near * 1.5));
-    const fade = Math.min(1, bulge * 3);
-    pCol[i * 3] = mid.x * fade; pCol[i * 3 + 1] = mid.y * fade; pCol[i * 3 + 2] = mid.z * fade;
+  // ---- particle figure ----
+  const scanY = (t * 0.55) % 1.6 * 1.3;
+  const jitterBase = 0.003 + intensity * (act === "WALKING" ? 0.03 : act === "FALL" ? 0.05 : 0.015);
+  const mats = PARTS.map(p => p[0].matrixWorld);
+  for (let i = 0; i < NF; i++) {
+    const i3 = i * 3, ph = fPhase[i];
+    v.set(fLocal[i3], fLocal[i3 + 1], fLocal[i3 + 2]).applyMatrix4(mats[fPart[i]]);
+    // drifting dust position when nobody is there
+    const sx = fScatter[i3] + Math.sin(t * 0.3 + ph) * 0.15, sy = fScatter[i3 + 1] + Math.sin(t * 0.4 + ph * 1.7) * 0.12,
+          sz = fScatter[i3 + 2] + Math.cos(t * 0.25 + ph) * 0.15;
+    // per-particle delay makes the figure assemble and dissolve gradually
+    const pi = Math.min(1, Math.max(0, presence * 1.6 - (ph % 1) * 0.6));
+    const j = jitterBase * (0.5 + (ph % 1));
+    const tx = lerp(sx, v.x + Math.sin(t * 7 * fSpeed[i] + ph) * j, pi);
+    const ty = lerp(sy, v.y + Math.cos(t * 6 * fSpeed[i] + ph) * j, pi);
+    const tz = lerp(sz, v.z + Math.sin(t * 8 * fSpeed[i] + ph * 1.3) * j, pi);
+    const f = ease((act === "WALKING" ? 14 : 6) * fSpeed[i], dt);
+    fig.pos[i3] += (tx - fig.pos[i3]) * f; fig.pos[i3 + 1] += (ty - fig.pos[i3 + 1]) * f; fig.pos[i3 + 2] += (tz - fig.pos[i3 + 2]) * f;
+    const band = Math.exp(-Math.pow((fig.pos[i3 + 1] - scanY) / 0.05, 2)) * pi;
+    const twinkle = 0.75 + 0.25 * Math.sin(t * 3 + ph * 5);
+    const bright = lerp(0.18, (0.8 + 0.5 * Math.min(1, fig.pos[i3 + 1] / 1.7)) * twinkle, pi);
+    fig.col[i3] = actColor.r * bright + band * 0.9; fig.col[i3 + 1] = actColor.g * bright + band * 0.9;
+    fig.col[i3 + 2] = actColor.b * bright + band * 0.9;
   }
-  pGeo.attributes.position.needsUpdate = true; pGeo.attributes.color.needsUpdate = true;
-  for (const r of rings) {
-    const ph = (t * 0.5 + r.userData.phase) % 1;
-    r.scale.setScalar(0.1 + ph * 1.6); r.material.opacity = 0.35 * (1 - ph);
+  fig.g.attributes.position.needsUpdate = true; fig.g.attributes.aColor.needsUpdate = true;
+
+  // ---- projector, chair, floor ----
+  projector.position.set(figPos.x, 0, figPos.z);
+  ringMat.color.copy(actColor); ringMat.opacity = 0.55 * presence;
+  ring2.rotation.z = t * 0.8;
+  ring1.scale.setScalar(1 + Math.sin(t * 2.5) * 0.03 + (act === "FALL" ? Math.abs(Math.sin(t * 8)) * 0.15 : 0));
+  columnMat.uniforms.uColor.value.copy(actColor); columnMat.uniforms.uOpacity.value = presence * (act === "FALL" ? 0.25 : 1);
+  chairMat.opacity = lerp(chairMat.opacity, act === "SITTING" ? 0.9 : 0, ease(3, dt));
+  chair.visible = chairMat.opacity > 0.02;
+  floorMat.uniforms.uTime.value = t; floorMat.uniforms.uPerson.value.set(figPos.x, figPos.z);
+  floorMat.uniforms.uAct.value.copy(actColor); floorMat.uniforms.uPresent.value = presence;
+  wallMat.uniforms.uTime.value = t;
+
+  // ---- Wi-Fi waves ----
+  for (const w of waves) {
+    const p = (t * 0.32 + w.userData.phase) % 1;
+    w.scale.setScalar(0.15 + p * 4.6);
+    w.material.uniforms.uOpacity.value = Math.pow(1 - p, 1.6) * 0.55;
   }
+  router.userData.led.material.color.setHSL(0.52, 1, 0.55 + 0.25 * Math.sin(t * 6));
+  rxDev.userData.led.material.color.setHSL(0.42, 1, 0.5 + 0.3 * Math.max(0, Math.sin(t * 14)));
+
+  // ---- signal stream, bending around the person ----
+  personC.set(figPos.x, act === "FALL" ? 0.25 : pose.hip, figPos.z);
+  const flow = 1 + intensity * 0.9, disturb = presence * (0.25 + intensity);
+  for (let i = 0; i < NB; i++) {
+    bT[i] += dt * bSpd[i] * flow; if (bT[i] > 1) bT[i] -= 1;
+    const s = bT[i], bulge = Math.sin(Math.PI * s), i3 = i * 3;
+    v.lerpVectors(ROUTER, RECEIVER, s);
+    v.y += bOff[i3 + 1] * bulge * 0.75; v.z += bOff[i3] * bulge * 1.4; v.x += bOff[i3 + 2] * bulge;
+    const dx = v.x - personC.x, dy = v.y - personC.y, dz = v.z - personC.z;
+    const d2 = dx * dx + dy * dy * 0.4 + dz * dz, near = Math.exp(-d2 * 3.0) * disturb;
+    const push = near * 0.35 / Math.sqrt(d2 + 0.02);
+    v.x += dx * push * 0.3 + Math.sin(t * 9 + i) * near * 0.08; v.y += dy * push * 0.3 + Math.cos(t * 7 + i) * near * 0.08;
+    v.z += dz * push;
+    beam.pos[i3] = v.x; beam.pos[i3 + 1] = v.y; beam.pos[i3 + 2] = v.z;
+    const fade = Math.min(1, bulge * 4) * 0.9, mix = Math.min(1, near * 2.5);
+    beam.col[i3] = lerp(0.22, actColor.r, mix) * fade; beam.col[i3 + 1] = lerp(0.9, actColor.g, mix) * fade;
+    beam.col[i3 + 2] = lerp(1.0, actColor.b, mix) * fade;
+  }
+  beam.g.attributes.position.needsUpdate = true; beam.g.attributes.aColor.needsUpdate = true;
+
+  // ---- dust ----
+  for (let i = 0; i < ND; i++) {
+    const i3 = i * 3;
+    dust.pos[i3] = dHome[i3] + Math.sin(t * 0.2 + i) * 0.08;
+    dust.pos[i3 + 1] = (dHome[i3 + 1] + t * 0.03 * (1 + (i % 5) * 0.2)) % ROOM.h;
+    dust.pos[i3 + 2] = dHome[i3 + 2] + Math.cos(t * 0.18 + i * 1.3) * 0.08;
+    const b = 0.12 + 0.08 * Math.sin(t + i);
+    dust.col[i3] = 0.25 * b; dust.col[i3 + 1] = 0.7 * b; dust.col[i3 + 2] = b;
+  }
+  dust.g.attributes.position.needsUpdate = true; dust.g.attributes.aColor.needsUpdate = true;
+
+  // ---- floating tags ----
+  placeTag($("tagRouter"), ROUTER.x, ROUTER.y + 0.38, ROUTER.z);
+  placeTag($("tagRx"), RECEIVER.x, RECEIVER.y + 0.2, RECEIVER.z);
+  placeTag($("tagPerson"), figPos.x, act === "FALL" ? 0.55 : pose.hip + 1.0, figPos.z, presence > 0.5);
+
   controls.update();
-  renderer.render(scene, camera);
+  if (composer) composer.render(); else renderer.render(scene, camera);
   frames++;
   if (DEBUG && frames % 30 === 0) {  // copy the WebGL frame into an <img> (for headless screenshots)
-    let snap = document.getElementById("snap");
+    let snap = $("snap");
     if (!snap) { snap = document.createElement("img"); snap.id = "snap";
-      snap.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
-      container.appendChild(snap); }
-    if (renderer.domElement.toDataURL) snap.src = renderer.domElement.toDataURL();
+      snap.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none"; container.appendChild(snap); }
+    snap.src = renderer.domElement.toDataURL();
   }
   requestAnimationFrame(animate);
 }
-animate();
+
 function fitView() {
   const w = innerWidth, h = innerHeight, narrow = w <= 720;
   camera.aspect = w / h;
-  // On phones the panels fill the lower part: pull the camera back and shift the room upwards
-  const dist = narrow ? Math.max(1, 1.25 / camera.aspect) : 1;
-  camera.position.set(3.4, 3.6, 5.6).multiplyScalar(narrow ? Math.min(dist, 1.6) : 1);
-  if (narrow) camera.setViewOffset(w, h, 0, h * 0.22, w, h); else camera.clearViewOffset();
+  if (narrow) {  // panels fill the lower part on phones: pull back and shift the room upwards
+    camera.position.copy(CAM0).multiplyScalar(Math.min(Math.max(1, 1.2 / camera.aspect), 2.0));
+    camera.setViewOffset(w, h, 0, h * 0.22, w, h);
+  } else camera.clearViewOffset();
   camera.updateProjectionMatrix();
-  renderer.setSize(w, h);
+  if (has3D) {
+    renderer.setSize(w, h);
+    if (composer) { composer.setSize(w, h); bloom.resolution.set(w, h); }
+    // world-size points: pixels per world unit at distance 1
+    const pxPerUnit = h * 0.5 * renderer.getPixelRatio() / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    for (const m of pointMaterials) m.uniforms.uScale.value = pxPerUnit;
+  }
 }
 fitView();
 addEventListener("resize", fitView);
+if (has3D) animate();
 </script>
 </body>
 </html>
