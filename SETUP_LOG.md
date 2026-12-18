@@ -53,7 +53,9 @@ See `data/public/README.md`.
 - Identity set **for this repo only** (not global): name `Deepika`, email
   `136628175+Deepikbabu@users.noreply.github.com` (GitHub private noreply address).
 - Remote `origin` = https://github.com/Deepikbabu/WIFI-Sense-3D-.git
-- Not pushed yet: the Pi has no GitHub credentials (no `gh`, no SSH key). Push from VS Code.
+- Repo is **public**. User installed GitHub CLI (`gh`) and logged in as Deepikbabu.
+  First push done on 2026-12-18 with `gh` as the credential helper for that one command only
+  (`git -c credential.helper='!gh auth git-credential' push`); global git config unchanged.
 `.gitignore` also excludes the cloned `firmware/esp-csi` and `firmware/ESP32-CSI-Tool` repos (re-clone them instead of committing them).
 
 ### Problems and fixes
@@ -73,6 +75,5 @@ See `data/public/README.md`.
 1. Download the Mendeley dataset manually (steps in `data/public/README.md`).
 2. Set the router's 2.4 GHz band to a fixed channel (e.g. 6), not Auto.
 3. When the ESP32 arrives, connect it with a **data** USB cable and run `ls /dev/ttyUSB*`.
-4. Push the first commit to GitHub from VS Code (Source Control > Sync/Push).
-5. Optional: `sudo apt update && sudo apt full-upgrade -y` (needs your password).
-6. Optional: `sudo apt install -y tmux`.
+4. Optional: `sudo apt update && sudo apt full-upgrade -y` (needs your password).
+5. Optional: `sudo apt install -y tmux`.
