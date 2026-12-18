@@ -1,0 +1,11 @@
+venv/
+firmware/esp-idf/
+firmware/esp-csi/
+firmware/ESP32-CSI-Tool/
+data/raw/
+data/public/*
+!data/public/README.md
+*.pkl
+__pycache__/
+.ipynb_checkpoints/
+docs/*.log
