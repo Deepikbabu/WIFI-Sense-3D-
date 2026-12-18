@@ -9,3 +9,9 @@ data/public/*
 __pycache__/
 .ipynb_checkpoints/
 docs/*.log
+
+# Firmware build output and local config (sdkconfig holds the Wi-Fi password!)
+firmware/csi_recv_router/build/
+firmware/csi_recv_router/sdkconfig
+firmware/csi_recv_router/sdkconfig.old
+firmware/csi_recv_router/managed_components/
