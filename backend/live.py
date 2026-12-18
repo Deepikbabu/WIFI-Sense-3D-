@@ -19,7 +19,7 @@ import serial
 
 import features
 from csi_parser import parse_line
-from processing import FS, clean, motion_score, movement_intensity
+from processing import FS, motion_score, movement_intensity, prepare_window
 from record import read_lines
 
 DEFAULT_CAL = {"empty_score": 0.01, "busy_score": 0.08}  # replaced by Phase I measurements
@@ -87,9 +87,9 @@ class LiveSource:
             return msg, _round_rows(rows)
         times = np.array([t for t, _ in items])
         amp = np.stack([a for _, a in items])
-        _, cleaned = clean(times, amp)
-        size = int(FS * self.window_s)
-        window = cleaned[-size:]
+        window = prepare_window(times, amp, now, self.window_s)  # same as training
+        if window is None:
+            return msg, _round_rows(rows)
         msg["movement_intensity"] = round(movement_intensity(
             window, self.cal["empty_score"], self.cal["busy_score"]), 2)
         msg["motion_score"] = round(motion_score(window), 5)

@@ -73,7 +73,10 @@ Goal: on the day the ESP32 arrives, only Wi-Fi details + flash remain.
 ### Phase I: Own room analysis (Stage 3)  ⏸
 - Live heat map; record empty vs walking; compare plots
 
-### Phase J: Own dataset + model (Stage 4)  ⏸
+### Phase J: Own dataset + model (Stage 4)  ⏸ (tools ready)
+- Tools built in advance (tested on synthetic sessions only):
+  `scripts/record_guide.py` (guided recording, quality checks, fall marks with Enter/button) and
+  `ml/train_own.py` (session-held-out evaluation, calibration, saves `models/own_model.pkl`)
 - Record labelled sessions for EMPTY, STANDING, SITTING, WALKING, FALL (several sessions each)
 - Train and report session-split accuracy + confusion matrix (the real results for the report)
 

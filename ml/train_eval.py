@@ -16,6 +16,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
+from sklearn.calibration import CalibratedClassifierCV  # noqa: E402
 from sklearn.ensemble import RandomForestClassifier  # noqa: E402
 from sklearn.metrics import (accuracy_score, classification_report, confusion_matrix,  # noqa: E402
                              f1_score)
@@ -30,8 +31,9 @@ def make_models(seed: int = 0) -> dict:
     return {
         "random_forest": RandomForestClassifier(n_estimators=300, class_weight="balanced",
                                                 n_jobs=-1, random_state=seed),
-        "svm_rbf": make_pipeline(StandardScaler(), SVC(C=10, gamma="scale", class_weight="balanced",
-                                                       probability=True, random_state=seed)),
+        # SVC(probability=True) is deprecated in scikit-learn 1.9+: calibrate probabilities instead
+        "svm_rbf": make_pipeline(StandardScaler(), CalibratedClassifierCV(
+            SVC(C=10, gamma="scale", class_weight="balanced", random_state=seed), ensemble=False, cv=3)),
         "knn": make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=7)),
     }
 
@@ -72,7 +74,8 @@ def plot_confusion(cm: np.ndarray, labels: list[str], title: str, path: Path):
 
 def evaluate_and_save(X, y, groups, labels: list[str], feature_names: list[str], name: str,
                       out_dir: Path, data_note: str, n_splits: int = 5, seed: int = 0,
-                      save_model: bool = True) -> dict:
+                      save_model: bool = True, bundle_extra: dict | None = None,
+                      model_path: Path | None = None) -> dict:
     """Grouped CV for every model, write report JSON + confusion matrices, save best model."""
     out_dir.mkdir(parents=True, exist_ok=True)
     X, y, groups = np.asarray(X), np.asarray(y), np.asarray(groups)
@@ -110,11 +113,12 @@ def evaluate_and_save(X, y, groups, labels: list[str], feature_names: list[str],
                                  for i in order}
     if save_model:
         final = make_models(seed)[best].fit(X, y)
-        model_path = out_dir.parent.parent / "models" / f"{name}_{best}.pkl"
+        model_path = Path(model_path or out_dir.parent.parent / "models" / f"{name}_{best}.pkl")
         model_path.parent.mkdir(parents=True, exist_ok=True)
-        joblib.dump({"model": final, "labels": labels, "feature_names": feature_names,
-                     "data_note": data_note, "report": f"{name}_report.json"}, model_path)
-        report["saved_model"] = str(model_path.relative_to(out_dir.parent.parent))
+        joblib.dump({"model": final, "model_type": best, "labels": labels, "feature_names": feature_names,
+                     "data_note": data_note, "report": f"{name}_report.json", **(bundle_extra or {})},
+                    model_path)
+        report["saved_model"] = str(model_path)
     (out_dir / f"{name}_report.json").write_text(json.dumps(report, indent=2) + "\n")
     return report
 

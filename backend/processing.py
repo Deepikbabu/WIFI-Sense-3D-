@@ -100,6 +100,28 @@ def clean(times: np.ndarray, amp: np.ndarray, fs: float = FS, cutoff: float = 10
     return t, lowpass(hampel(a), cutoff=cutoff, fs=fs)
 
 
+def prepare_window(times: np.ndarray, amp: np.ndarray, t_end: float, window_s: float = 2.0,
+                   fs: float = FS, min_fill: float = 0.5, cutoff: float = 10.0) -> np.ndarray | None:
+    """The ONE way a window is built, used by both training (ml/train_own.py) and live
+    inference (backend/live.py), so the model sees the same kind of data in both.
+
+    Takes the packets in (t_end - window_s, t_end], interpolates them onto exactly
+    window_s * fs uniform samples, then Hampel + low-pass. Returns (n, n_sub), or None if
+    fewer than min_fill of the expected packets arrived (gap in the stream).
+    """
+    n = int(round(window_s * fs))
+    t0 = t_end - window_s
+    sel = (times > t0) & (times <= t_end)
+    if sel.sum() < min_fill * n:
+        return None
+    ts, a = times[sel], amp[sel]
+    grid = t0 + (np.arange(n) + 1) / fs
+    out = np.empty((n, a.shape[1]), dtype=float)
+    for k in range(a.shape[1]):
+        out[:, k] = np.interp(grid, ts, a[:, k])
+    return lowpass(hampel(out), cutoff=cutoff, fs=fs)
+
+
 def motion_score(window: np.ndarray) -> float:
     """Raw motion level of one window (size, n_sub): mean over subcarriers of the
     standard deviation over time, relative to the mean amplitude."""
